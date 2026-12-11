@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연운 자캐 위키</title>
+<meta name="claude:search" content="무협 자작 캐릭터 설정 아카이브. 먹빛 대문에서 여캐·남캐 카드를 골라 캐릭터 문서를 열면 나무위키처럼 정보 상자, 목차, 번호 문단, 인용 상자, 테마곡 표, 각주로 정리된 프로필을 읽을 수 있다. 게임 캐릭터 도감 같은 깔끔한 다크 톤 사이트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 깔끔하고 세련된 덕질 아카이브 — 게임 캐릭터 도감 같은 차분한 톤
+   IDEA: 무협 화첩. 먹빛 표지 위 캐릭터 카드, 펼치면 나무위키식 설정 문서
+   PICTURE: 대문의 세로형 캐릭터 카드(상징색 + 큰 세로 이름), 문서 상단 색 띠
+   COLOUR and TYPE: 먹색 #121317, 종이색 본문, 주홍 낙관 #d9483b / Noto Serif KR 제목 + Pretendard 본문
+   LAYOUT: 최대 1120px, 카드 그리드 auto-fill, 문서는 정보 상자 우측 → 모바일은 위로 */
+:root{color-scheme:light dark;--ink0:#121317;--ink1:#1b1d23;--paper:light-dark(#fbfaf7,#18191e);--card:light-dark(#fff,#202228);--tx:light-dark(#1d1f24,#e4e2dc);--sub:light-dark(#6d6f76,#9a9ca3);--line:light-dark(#e4e1da,#33353c);--soft:light-dark(#f4f2ed,#262830);--red:#d9483b;--link:light-dark(#b8382c,#ff8a7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--tx);font:16px/1.75 Pretendard,"Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--ink0) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff14}
+.top .in{max-width:1120px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.logo{color:#f1eee8;font:700 18px "Noto Serif KR",serif;display:flex;align-items:center;gap:9px}
+.seal{width:26px;height:26px;border-radius:5px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900}
+.nav{display:flex;gap:2px;margin-left:auto}.nav a{color:#cfccc5;padding:9px 12px;border-radius:6px;font-size:14px}.nav a:hover,.nav a:focus-visible{background:#ffffff14;color:#fff}
+.srch{position:relative;flex:0 1 210px}
+.srch input{width:100%;height:38px;border:1px solid #ffffff22;border-radius:8px;padding:0 12px;font:inherit;font-size:16px;background:#ffffff0d;color:#fff}
+.srch input::placeholder{color:#9a9890}.srch input:focus{outline:2px solid var(--red);border-color:transparent}
+.sug{position:absolute;top:44px;right:0;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:8px;display:none;box-shadow:0 10px 30px #0005;overflow:hidden}
+.sug a{display:block;padding:10px 14px;color:var(--tx)}.sug a:hover{background:var(--soft)}
+@media(max-width:600px){.srch{flex:1 1 100%;order:3}}
+</style>
+<header class="top"><div class="in">
+<a class="logo" href="#main"><span class="seal">燕</span>연운 자캐 위키</a>
+<nav class="nav"><a href="#main">대문</a><a href="#" id="rnd">랜덤</a><a href="#" id="adm">편집</a></nav>
+<div class="srch"><input id="q" type="search" placeholder="캐릭터 검색" autocomplete="off" aria-label="캐릭터 검색"><div class="sug" id="sug"></div></div>
+</div></header>
+
+<main id="app"></main>
+
+<style>
+.hero{background:var(--ink0);color:#f1eee8;position:relative;overflow:hidden;padding:clamp(40px,7vw,84px) max(5vw,16px) clamp(30px,5vw,52px)}
+.hero svg.mt{position:absolute;inset:auto 0 0 0;width:100%;height:70%;pointer-events:none}
+.hero .in{max-width:1120px;margin:auto;position:relative}
+.hero h1{font:900 clamp(34px,6vw,56px)/1.05 "Noto Serif KR",serif;margin:0;text-wrap:balance}
+.hero p{color:#b5b2aa;margin:12px 0 0;max-width:34em}
+.tabs{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;height:44px;padding:0 18px;border-radius:999px;border:1px solid #ffffff2a;background:transparent;color:#d9d6cf;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#f1eee8;color:#121317;border-color:#f1eee8;font-weight:700}
+.tabs button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.roster{background:var(--ink1);padding:28px max(5vw,16px) 56px}
+.roster .in{max-width:1120px;margin:auto}
+.grp h2{color:#f1eee8;font:700 20px "Noto Serif KR",serif;margin:18px 0 14px;display:flex;align-items:center;gap:10px}
+.grp h2 span{color:#8d8a83;font:400 13px Pretendard,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:22px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.cd{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;color:#fff;background:linear-gradient(165deg,var(--c),color-mix(in srgb,var(--c) 30%,#08090b));box-shadow:0 1px 0 #ffffff22 inset;transition:transform .25s}
+.cd:hover,.cd:focus-visible{transform:translateY(-4px)}.cd:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cd .v{position:absolute;right:10px;top:10px;writing-mode:vertical-rl;font:900 clamp(34px,5vw,50px)/1 "Noto Serif KR",serif;letter-spacing:.04em;opacity:.22}
+.cd svg{position:absolute;inset:auto 0 0 0;width:100%;height:60%}
+.cd .b{position:absolute;left:0;right:0;bottom:0;padding:14px 14px 16px;background:linear-gradient(transparent,#000b)}
+.cd .n{font:700 21px/1.2 "Noto Serif KR",serif}.cd .h{font-size:12px;opacity:.75;margin-left:4px}.cd .t{display:block;font-size:13px;opacity:.85;line-height:1.4}
+</style>
+
+<style>
+.dh{color:#fff;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 35%,#0b0c0f));padding:clamp(30px,5vw,56px) max(5vw,16px) clamp(30px,4vw,46px)}
+.dh .in{max-width:1120px;margin:auto}
+.dh .bk{color:#ffffffc0;font-size:14px}.dh .bk:hover{color:#fff}
+.dh h1{font:900 clamp(32px,5vw,50px)/1.1 "Noto Serif KR",serif;margin:8px 0 6px}
+.dh h1 small{font-size:.42em;font-weight:500;opacity:.75;margin-left:10px}
+.dh p{margin:0;opacity:.85}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(3vw,12px) 60px;--link:light-dark(color-mix(in srgb,var(--c) 85%,#000),color-mix(in srgb,var(--c) 55%,#fff))}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px clamp(14px,3vw,30px) 28px;margin-top:-18px;position:relative}
+.cat{border:1px solid var(--line);padding:6px 12px;font-size:14px;margin-bottom:16px;border-radius:6px}
+.cat b{margin-right:6px}.cat span+span::before{content:" / ";color:var(--sub)}
+.box{float:right;width:330px;margin:0 0 16px 22px;border-collapse:separate;border-spacing:0;font-size:14px;border:2px solid var(--c);border-radius:10px;overflow:hidden}
+.box th,.box td{border-top:1px solid var(--line);padding:7px 10px;vertical-align:top;line-height:1.55}
+.box .hd{border:0;background:var(--c);color:#fff;text-align:center;font:700 19px "Noto Serif KR",serif;padding:11px}
+.box .hd span{display:block;font:400 13px Pretendard,sans-serif;opacity:.85}
+.box .pic{padding:0;border:0}
+.box th{background:color-mix(in srgb,var(--c) 12%,var(--card));width:112px;text-align:center;font-weight:600;white-space:nowrap;font-size:13px}
+.box td.sp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ph{display:grid;place-items:center;text-align:center;color:#ffffffd0;font-size:12.5px;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 35%,#000));aspect-ratio:4/5;position:relative;overflow:hidden}
+.ph svg{position:absolute;inset:auto 0 0;width:100%;height:70%;opacity:.5}.ph span{position:relative}
+.box .ph{aspect-ratio:auto;height:190px}
+.toc{display:inline-block;border:1px solid var(--line);background:var(--soft);padding:10px 22px 10px 14px;margin:4px 0 16px;font-size:14px;border-radius:6px}
+.toc b{display:block;margin-bottom:4px}.toc a{display:block;padding:2px 0}.toc .s{padding-left:18px}
+</style>
+
+<style>
+.sec h2,.sec h3{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);cursor:pointer;margin:26px 0 10px;padding-bottom:4px;user-select:none;font-family:"Noto Serif KR",serif}
+.sec h2{font-size:23px}.sec h3{font-size:19px}
+.sec h2 i,.sec h3 i{font-style:normal;color:var(--link)}
+.sec.off>.bd{display:none}.sec.off>:is(h2,h3){color:var(--sub)}
+.bd p{margin:0 0 6px}.bd ul{margin:0 0 10px;padding-left:22px}
+.qt{display:flow-root;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--soft);padding:10px 14px;margin:0 0 10px;border-radius:0 6px 6px 0;font-family:"Noto Serif KR",serif}
+.figs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}
+.im{padding:0;border:1px solid var(--line);background:#fff;border-radius:8px;overflow:hidden;cursor:zoom-in;display:block}
+.im img{display:block;width:100%;height:100%;object-fit:contain}
+.im.sq{width:min(170px,46%);aspect-ratio:1}
+.im.art{height:min(340px,70vw);width:auto;max-width:100%}.im.art img{width:auto;object-fit:cover}
+.im.ss{height:min(200px,44vw);width:auto;max-width:100%}.im.ss img{width:auto;object-fit:cover}
+.im:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.box .im.main{border:0;border-radius:0;width:100%;aspect-ratio:.786}.box .im.main img{object-fit:cover}
+.cd .cp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.lbx{position:fixed;inset:0;z-index:50;background:#000d;display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lbx img{max-width:100%;max-height:100%;border-radius:6px;background:#fff}
+.cap{font-size:13px;color:var(--sub);margin:0 0 12px!important}
+.cr{font-size:13px;color:var(--sub);margin:2px 0 12px!important}
+.song{border-collapse:collapse;margin:6px 0 12px;font-size:14px;width:min(100%,420px)}
+.song td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+.song .tt{font-weight:700;background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.song .lb{color:var(--sub);font-size:12.5px}
+.song .cv{padding:0}.song .cv img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.song .go a{display:block;padding:4px;font-weight:600;color:var(--link)}
+.stat{border-collapse:collapse;margin:12px 0;font-size:12.5px;width:min(100%,230px);table-layout:fixed;border:1.5px solid var(--tx)}
+.stat th,.stat td{border:1px solid color-mix(in srgb,var(--tx) 70%,transparent);height:20px;padding:0}
+.stat th{font-weight:600;width:32%;text-align:center;background:var(--card)}
+.stat .sh{font:700 14px "Noto Serif KR",serif;height:28px;width:auto}
+.stat td.on{background:var(--c)}
+del{color:var(--sub)}
+.pop{position:absolute;z-index:20;max-width:min(320px,90vw);background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px 34px 10px 12px;font-size:14px;line-height:1.55;box-shadow:0 8px 24px #0004}
+.pop b{color:var(--link);margin-right:4px}.pop button{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer}
+.spo{overflow:hidden;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:24px 0 0;display:flex;gap:12px;align-items:flex-start;background:var(--soft);font-size:14px}
+.spo b{display:block}.spo svg{flex:none;width:28px;height:28px}
+.fn{border-top:1px solid var(--line);margin-top:30px;padding-top:10px;font-size:13px;clear:both}.fn p{margin:2px 0}
+sup a{font-size:11px;padding:0 1px}
+.clr{clear:both}
+@media(max-width:720px){.box{float:none;width:100%;margin:0 0 18px}}
+</style>
+
+<style>
+.abar{position:sticky;top:55px;z-index:8;background:#2b5a3a;color:#fff;font-size:14px;display:none}
+.abar.on{display:block}
+.abar .in{max-width:1120px;margin:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 16px}
+.abar .in span{margin-right:auto}
+.btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.dng{border-color:#c0392b;color:#c0392b}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.abar .btn{min-height:34px;background:#ffffff1f;color:#fff;border-color:#ffffff40}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;gap:8px}
+.fab a,.fab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink0) 85%,transparent);color:#fff;border:1px solid #ffffff30;box-shadow:0 6px 18px #0005;font-size:12px;line-height:1.1;text-align:center;cursor:pointer;backdrop-filter:blur(6px)}
+.fab svg{width:20px;height:20px}
+.pick{color:#b5b2aa;margin:26px 0 0;font-size:15px}
+.md{position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto}
+.md.on{display:flex}
+.mdb{background:var(--card);color:var(--tx);border-radius:14px;width:min(560px,100%);padding:22px clamp(14px,3vw,26px);box-shadow:0 20px 60px #0007}
+.mdb h2{font:700 21px "Noto Serif KR",serif;margin:0 0 12px}
+.mdb label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.mdb input{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--tx)}
+.mdb .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.hint{font-size:12.5px;color:var(--sub);margin:4px 0 0}
+.mdb .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.msg{font-size:14px;margin-top:10px;min-height:1.4em}
+.msg.err{color:#d9483b}.msg.ok{color:#3c9a5f}
+.dedit{position:absolute;top:16px;right:16px;z-index:2}
+/* 편집 화면 */
+.ed .dh input,.ed .dh select{font:inherit;color:#fff;background:#ffffff18;border:1px dashed #ffffff55;border-radius:6px;padding:4px 8px}
+.ed .dh .nm{font:900 clamp(28px,4.5vw,44px)/1.1 "Noto Serif KR",serif;width:min(100%,360px)}
+.ed .dh .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.ed .dh .row2 input{font-size:15px}
+.ed .dh input[type=color]{width:46px;height:36px;padding:2px}
+.ed textarea,.ed .fi{font:inherit;color:var(--tx);background:transparent;border:1px dashed var(--line);border-radius:6px;padding:4px 8px;width:100%;resize:none;overflow:hidden;line-height:1.7}
+.ed textarea:focus,.ed .fi:focus,.ed .dh input:focus{outline:2px solid var(--c);border-style:solid}
+.ed .blk{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:6px;align-items:start;margin:0 0 6px}
+.ed .blk .ty{font-size:11.5px;color:var(--sub);padding-top:8px;text-align:right}
+.ed .tools{display:flex;gap:2px}
+.ed .tools button{width:30px;height:30px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:6px;cursor:pointer;font-size:13px}
+.ed .tools button:hover{color:var(--tx)}
+.ed .blk.Q textarea{font-family:"Noto Serif KR",serif;border-left:4px solid var(--c);background:var(--soft)}
+.ed .blk.li textarea{padding-left:22px;background:radial-gradient(circle at 10px 50%,var(--tx) 2.5px,transparent 3px) no-repeat left top 0/22px 30px}
+.ed .add{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px 68px}
+.ed .sech{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);margin:26px 0 10px;padding-bottom:6px;flex-wrap:wrap}
+.ed .sech .num{width:64px;font-weight:700;color:var(--link)}
+.ed .sech .tt{flex:1;min-width:140px;font:700 20px "Noto Serif KR",serif}
+.ed .sech label{font-size:12.5px;color:var(--sub);display:flex;gap:4px;align-items:center}
+.ed .ims{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.ed .ims figure{margin:0;position:relative}
+.ed .ims img{height:120px;border-radius:6px;border:1px solid var(--line);display:block}
+.ed .ims figure button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer}
+.ed .song4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.ed .stat td{cursor:pointer}
+.ed .box input{width:100%;font:inherit;font-size:13px;background:transparent;border:1px dashed var(--line);border-radius:4px;color:var(--tx);padding:3px 5px}
+.ed .box td.x{width:30px;padding:4px}
+.ed .box .addr{padding:6px;text-align:center}
+.ed .picbar{display:flex;gap:6px;justify-content:center;padding:8px}
+.ed .fnl{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:6px;align-items:center;margin:4px 0}
+.ed .savebar{position:sticky;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);margin:24px calc(-1*clamp(14px,3vw,30px)) -28px;padding:10px clamp(14px,3vw,30px);display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-radius:0 0 12px 12px}
+.ed .savebar .msg{margin:0 auto 0 0}
+</style>
+
+<div class="abar" id="abar"><div class="in"><span>편집 모드 · 문서에서 「이 문서 편집」을 누르면 바로 고칠 수 있어요</span><button class="btn" id="bNew">새 문서 추가</button><button class="btn" id="bOut">편집 끝내기</button></div></div>
+<div class="fab" id="fab"></div>
+<div class="md" id="md" role="dialog" aria-modal="true"><div class="mdb" id="mdb"></div></div>
+<input type="file" id="upFile" accept="image/*" hidden>
+
+<script>
+{
+/* 본문 한 줄 형식: (없음) 문단 / * 목록 / Q: 대사 / IMG:파일,파일 그림 / ART:파일 큰 그림 / CAP: 그림 설명 / CR: 출처
+   SONG:제목|가수|작곡|작사 / STATS:근력,민첩,지력,전술,화술,의술,기예,통찰 / {n} 각주 / ~~취소선~~ */
+let CH=[],byId={},tab=null,admin=false,TOKEN='',CFG=null,draft=null;
+const app=document.getElementById('app'),fab=document.getElementById('fab');
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const del=s=>s.replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/\[\[([A-Za-z0-9-]+)\|([^\]]+)\]\]/g,'<a href="#$1">$2</a>');
+const okUrl=u=>/^https?:\/\//i.test(u||'');
+const fnr=s=>del(esc(s)).replace(/\{(\d+)\}/g,(_,n)=>`<sup><a href="#fn${n}" data-fn="${n}" role="button">[${n}]</a></sup>`);
+const PREV={};
+const src=f=>PREV[f]||('img/'+(f.includes('.')?f:f+'.webp'));
+const fig=`<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 120 L40 70 L70 92 L120 40 L160 80 L200 58 L200 120Z" fill="#0003"/><g fill="#0005"><circle cx="100" cy="62" r="15"/><path d="M72 120c3-28 13-42 28-42s25 14 28 42z"/></g></svg>`;
+const ph=t=>`<div class="ph">${fig}<span>${esc(t)}<br>이미지 자리</span></div>`;
+const safeC=c=>/^#[0-9a-fA-F]{6}$/.test(c)?c:'#555555';
+const card=c=>`<a class="cd" href="#${esc(c.id)}" style="--c:${safeC(c.c)}">${c.pic?`<img class="cp" src="${esc(src(c.pic))}" alt="">`:`<span class="v">${esc(c.name)}</span>${fig}`}<span class="b"><span class="n">${esc(c.name)}</span><span class="h">${esc(c.hanja)}</span><span class="t">${esc(c.tag)}</span></span></a>`;
+const STATS=['근력','민첩','지력','전술','화술','의술','기예','통찰'];
+const imCls=(f,big)=>big||/-art/.test(f)?'art':/-(old|now)\d|-pic|-base/.test(f)?'sq':'ss';
+const statTable=(n,attr='')=>`<table class="stat"${attr}><tr><th class="sh" colspan="6">출중도</th></tr>${STATS.map((s,i)=>`<tr><th>${s}</th>${[1,2,3,4,5].map(k=>`<td class="${k<=(n[i]||0)?'on':''}" data-st="${i}:${k}"></td>`).join('')}</tr>`).join('')}</table>`;
+
+function block(lines){
+ let h='',ul=[];
+ const flush=()=>{if(ul.length){h+=`<ul>${ul.map(x=>`<li>${fnr(x)}</li>`).join('')}</ul>`;ul=[]}};
+ for(const l of lines){
+  if(l.startsWith('*')){ul.push(l.slice(1).trim());continue}
+  flush();if(!l.trim())continue;
+  if(l.startsWith('Q:'))h+=`<div class="qt">${fnr(l.slice(2))}</div>`;
+  else if(l.startsWith('IMG:')||l.startsWith('ART:')){const big=l.startsWith('ART:');h+=`<div class="figs">${l.slice(4).split(',').map(f=>f.trim()).filter(Boolean).map(f=>`<button class="im ${imCls(f,big)}" data-src="${esc(src(f))}" aria-label="이미지 크게 보기"><img src="${esc(src(f))}" alt="" loading="lazy"></button>`).join('')}</div>`}
+  else if(l.startsWith('CAP:'))h+=`<p class="cap">${fnr(l.slice(4))}</p>`;
+  else if(l.startsWith('CR:'))h+=`<p class="cr">${esc(l.slice(3))}</p>`;
+  else if(l.startsWith('SONG:')){const [t,s,c,w,u,im]=l.slice(5).split('|');const link=okUrl(u)?u:'';const cov=im?`<img src="${esc(src(im))}" alt="" loading="lazy">`:'';h+=`<table class="song">${cov?`<tr><td class="cv" colspan="2">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${cov}</a>`:cov}</td></tr>`:''}<tr><td class="tt" colspan="2">${esc(t)}${s?` <span class="lb">(歌手: ${esc(s)})</span>`:''}</td></tr><tr><td class="lb">작곡가</td><td class="lb">작사가</td></tr><tr><td>${esc(c)||'&nbsp;'}</td><td>${esc(w)||'&nbsp;'}</td></tr>${link?`<tr><td colspan="2" class="go"><a href="${esc(link)}" target="_blank" rel="noopener">▶ 노래 바로가기</a></td></tr>`:''}</table>`}
+  else if(l.startsWith('STATS:'))h+=statTable(l.slice(6).split('|')[0].split(',').map(Number));
+  else h+=`<p>${fnr(l)}</p>`;
+ }
+ flush();return h;
+}
+
+function main(){
+ const l=tab?CH.filter(c=>c.g===tab):[];
+ app.innerHTML=`<section class="hero"${tab?'':' style="min-height:calc(100vh - 56px)"'}><svg class="mt" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300 L0 210 L130 120 L230 190 L380 60 L520 170 L640 110 L790 200 L930 80 L1060 160 L1200 100 L1200 300Z" fill="#ffffff08"/><path d="M0 300 L0 250 L170 180 L300 240 L470 150 L650 230 L820 170 L1000 240 L1200 190 L1200 300Z" fill="#ffffff0d"/><circle cx="1010" cy="70" r="34" fill="#d9483b" opacity=".85"/></svg>
+ <div class="in"><h1>연운 자캐 위키</h1><p>쿠짱의 연운 자작 캐릭터 설정 아카이브. 캐릭터를 골라 프로필 문서를 열어보세요.</p>
+ <div class="tabs" role="group" aria-label="분류">${[['f','여캐'],['m','남캐']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}" aria-controls="roster">${t} <span style="opacity:.6">${CH.filter(c=>c.g===k).length}</span></button>`).join('')}</div>
+ ${tab?'':'<p class="pick">위의 여캐 / 남캐 탭을 눌러 캐릭터를 열어보세요.</p>'}</div></section>
+ ${tab?`<section class="roster" id="roster"><div class="in"><section class="grp"><h2>${tab==='f'?'여캐':'남캐'}<span>${l.length}명</span></h2><div class="grid">${l.map(card).join('')||'<p style="color:#8d8a83">아직 없어요.</p>'}</div></section></div></section>`:''}`;
+ setFab(false);
+}
+
+function page(c){
+ let toc='',body='';const col=safeC(c.c);
+ c.secs.forEach(s=>{
+  const n=String(s.n),sub=n.includes('.'),id='s'+n.replace(/\./g,'-');
+  toc+=`<a class="${sub?'s':''}" href="#${esc(c.id)}" data-go="${esc(id)}">${esc(n)}. ${esc(s.t)}</a>`;
+  if(s.spoiler)body+=spo(col);
+  body+=`<section class="sec" id="${esc(id)}">${sub?'<h3>':'<h2>'}<i>${esc(n)}.</i>${esc(s.t)}${sub?'</h3>':'</h2>'}<div class="bd">${block(s.lines)}</div></section>`;
+ });
+ const rows=c.info.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${del(esc(b))||'&nbsp;'}</td></tr>`).join('');
+ const fn=c.fn.length?`<div class="fn">${c.fn.map((f,i)=>`<p id="fn${i+1}">[${i+1}] ${esc(f)}</p>`).join('')}</div>`:'<div class="clr"></div>';
+ const sub=[c.hanja,c.py].filter(Boolean).map(esc).join(' ｜ ');
+ app.innerHTML=`<section class="dh" id="top" style="--c:${col}"><div class="in"><a class="bk" href="#main">← 대문으로</a><h1>${esc(c.name)}${sub?`<small>${sub}</small>`:''}</h1><p>${esc(c.tag)}</p></div></section>
+ <div class="wrap" style="--c:${col}"><article class="doc">${admin?`<button class="btn dedit" id="bEdit">이 문서 편집</button>`:''}
+ <div class="cat"><b>분류:</b>${c.cats.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+ <table class="box"><tr><th class="hd" colspan="2">${esc(c.name)}${c.hanja?' / '+esc(c.hanja):''}<span>${esc(c.py)}</span></th></tr><tr><td class="pic" colspan="2">${c.pic?`<button class="im main" data-src="${esc(src(c.pic))}" aria-label="이미지 크게 보기"><img src="${esc(src(c.pic))}" alt="${esc(c.name)}"></button>`:ph('대표')}</td></tr>${rows}</table>
+ <div class="toc"><b>목차</b>${toc}</div>${body}${fn}</article></div>`;
+ setFab(true);
+}
+const spo=col=>`<div class="spo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22z" fill="${col}"/><path d="M12 9v5M12 17v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><div><b>이 문서에 스포일러가 포함되어 있습니다.</b>이 문서가 설명하는 작품이나 인물 등에 대한 줄거리, 결말, 반전 요소 등을 직·간접적으로 포함하고 있습니다.</div></div>`;
+function setFab(on){fab.innerHTML=on?`<button type="button" id="fTop" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button><a href="#main" aria-label="대문으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>`:''}
+fab.addEventListener('click',e=>{if(e.target.closest('#fTop'))window.scrollTo({top:0,behavior:'smooth'})});
+
+let pop=null;const closePop=()=>{pop?.remove();pop=null};
+let lb=null;const closeLb=()=>{lb?.remove();lb=null};
+function go(){closePop();closeLb();draft=null;const h=location.hash.slice(1);byId[h]?page(byId[h]):main();document.title=(byId[h]?byId[h].name+' · ':'')+'연운 자캐 위키';window.scrollTo(0,0)}
+app.addEventListener('click',e=>{
+ if(draft)return edClick(e);
+ const im=e.target.closest('.im');
+ if(im){lb=document.createElement('div');lb.className='lbx';const i=document.createElement('img');i.src=im.dataset.src;i.alt='';lb.append(i);lb.onclick=closeLb;document.body.append(lb);return}
+ const f=e.target.closest('[data-fn]');
+ if(f){e.preventDefault();e.stopPropagation();const same=pop&&pop.dataset.n===f.dataset.fn;closePop();if(same)return;
+  const c=byId[location.hash.slice(1)];const t=c?.fn[+f.dataset.fn-1];if(!t)return;
+  pop=document.createElement('div');pop.className='pop';pop.dataset.n=f.dataset.fn;
+  const bb=document.createElement('b');bb.textContent=`[${f.dataset.fn}]`;const sp=document.createElement('span');sp.textContent=t;
+  const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','닫기');x.onclick=closePop;
+  pop.append(bb,sp,x);(document.querySelector('.wrap')||document.body).append(pop);
+  const r=f.getBoundingClientRect(),w=pop.offsetWidth;
+  pop.style.left=Math.max(8,Math.min(window.scrollX+r.left-w/2,window.scrollX+document.documentElement.clientWidth-w-8))+'px';
+  pop.style.top=(window.scrollY+r.bottom+6)+'px';return}
+ const b=e.target.closest('[data-tab]');if(b){tab=tab===b.dataset.tab?null:b.dataset.tab;main();if(tab)document.getElementById('roster')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(e.target.id==='bEdit'){startEdit(byId[location.hash.slice(1)]);return}
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();document.getElementById(g.dataset.go)?.scrollIntoView({behavior:'smooth'});return}
+ const hd=e.target.closest('.sec>h2,.sec>h3');if(hd)hd.parentElement.classList.toggle('off');
+});
+document.getElementById('rnd').addEventListener('click',e=>{e.preventDefault();if(!CH.length)return;const cur=location.hash.slice(1);const p=CH.filter(c=>c.id!==cur);const L=p.length?p:CH;location.hash=L[Math.floor(Math.random()*L.length)].id});
+const q=document.getElementById('q'),sug=document.getElementById('sug');
+q.addEventListener('input',()=>{const v=q.value.trim();const r=v?CH.filter(c=>(c.name+c.hanja+c.tag).includes(v)):[];
+ sug.innerHTML=r.length?r.map(c=>`<a href="#${esc(c.id)}">${esc(c.name)} <span style="color:var(--sub);font-size:12px">${esc(c.tag)}</span></a>`).join(''):(v?'<a href="#main">검색 결과 없음</a>':'');sug.style.display=v?'block':'none'});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=sug.querySelector('a');if(a)location.hash=a.getAttribute('href').slice(1)}});
+sug.addEventListener('click',()=>{q.value='';sug.style.display='none'});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))sug.style.display='none';if(pop&&!e.target.closest('.pop'))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeLb();if(md.classList.contains('on'))closeMd()}});
+let dirty=false,skipHash=false;
+window.addEventListener('hashchange',()=>{if(skipHash){skipHash=false;return}if(draft&&dirty){skipHash=true;history.back();edMsg('저장하지 않은 수정이 있어요. 저장하거나 「취소」를 눌러 주세요.','err');return}go()});
+
+/* ── 잠금: GitHub 토큰을 비밀번호로 암호화해 config.json 에 보관 ── */
+const md=document.getElementById('md'),mdb=document.getElementById('mdb'),abar=document.getElementById('abar');
+const openMd=h=>{mdb.innerHTML=h;md.classList.add('on');mdb.querySelector('input')?.focus()};
+const closeMd=()=>{md.classList.remove('on');mdb.innerHTML=''};
+md.addEventListener('click',e=>{if(e.target===md)closeMd()});
+const msg=(t,cls)=>{const m=mdb.querySelector('.msg');if(m){m.textContent=t;m.className='msg '+(cls||'')}};
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyFrom(pw,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lock(token,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await keyFrom(pw,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(token)));return{salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function unlock(c,pw){const k=await keyFrom(pw,unb64(c.salt));return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(c.iv)},k,unb64(c.ct)))}
+async function gh(path,opt={},tok=TOKEN,repo=CFG?.repo){const r=await fetch(`https://api.github.com/repos/${repo}${path?'/'+path:''}`,{...opt,headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json',...(opt.headers||{})}});if(!r.ok&&r.status!==404)throw new Error('GitHub 오류 '+r.status);return r.status===404?null:r.json()}
+async function putFile(path,content,message,tok=TOKEN,repo=CFG.repo,branch=CFG.branch){
+ const cur=await gh(`contents/${path}?ref=${encodeURIComponent(branch)}`,{},tok,repo);
+ return gh(`contents/${path}`,{method:'PUT',body:JSON.stringify({message,content,branch,...(cur?.sha?{sha:cur.sha}:{})})},tok,repo)}
+const saveData=note=>putFile('data.json',b64(enc.encode(JSON.stringify({chars:CH},null,1))),note);
+
+document.getElementById('adm').addEventListener('click',async e=>{
+ e.preventDefault();if(admin){abar.classList.add('on');return}
+ try{CFG=await fetch('config.json?t='+Date.now()).then(r=>r.ok?r.json():null)}catch(_){CFG=null}
+ if(!CFG){setupForm();return}
+ openMd(`<h2>편집 비밀번호</h2><form id="fPw"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required><div class="msg"></div><div class="act"><button type="button" class="btn" id="goSetup">처음 설정 다시 하기</button><button type="button" class="btn" data-x>취소</button><button class="btn pri">확인</button></div></form>`);
+ mdb.querySelector('[data-x]').onclick=closeMd;mdb.querySelector('#goSetup').onclick=setupForm;
+ mdb.querySelector('#fPw').onsubmit=async ev=>{ev.preventDefault();msg('확인 중…');
+  try{TOKEN=await unlock(CFG,mdb.querySelector('#pw').value)}catch(_){msg('비밀번호가 틀렸어요.','err');return}
+  try{if(!await gh(''))throw new Error('저장소 없음')}catch(err){msg('비밀번호는 맞는데 GitHub에 연결하지 못했어요. 토큰이 만료됐을 수 있어요. ('+err.message+')','err');return}
+  admin=true;abar.classList.add('on');closeMd();go()};
+});
+function setupForm(){
+ openMd(`<h2>처음 설정 (한 번만)</h2><p class="hint">사이트가 올라간 GitHub 저장소와, 그 저장소 전용 토큰을 넣고 편집 비밀번호를 정해 주세요. 토큰은 비밀번호로 잠겨서 저장소의 config.json 에 저장됩니다.</p>
+ <form id="fSet"><div class="row"><div><label for="sRepo">저장소 (아이디/저장소이름)</label><input id="sRepo" placeholder="아이디/yeonun-wiki" value="${esc(CFG?.repo||guessRepo())}" required></div><div><label for="sBr">브랜치</label><input id="sBr" value="${esc(CFG?.branch||'main')}" required></div></div>
+ <label for="sTok">GitHub 토큰 (Fine-grained · Contents 읽기/쓰기)</label><input id="sTok" type="password" autocomplete="off" required>
+ <div class="row"><div><label for="sPw">편집 비밀번호</label><input id="sPw" type="password" autocomplete="new-password" required></div><div><label for="sPw2">비밀번호 확인</label><input id="sPw2" type="password" autocomplete="new-password" required></div></div>
+ <div class="msg"></div><div class="act"><button type="button" class="btn" data-x>취소</button><button class="btn pri">설정 저장</button></div></form>`);
+ mdb.querySelector('[data-x]').onclick=closeMd;
+ mdb.querySelector('#fSet').onsubmit=async ev=>{ev.preventDefault();
+  const v=s=>mdb.querySelector(s).value.trim();const repo=v('#sRepo'),branch=v('#sBr'),tok=v('#sTok'),pw=mdb.querySelector('#sPw').value;
+  if(pw!==mdb.querySelector('#sPw2').value){msg('비밀번호 확인이 달라요.','err');return}
+  if(pw.length<4){msg('비밀번호는 4글자 이상으로 정해 주세요.','err');return}
+  msg('저장소에 연결하는 중…');
+  try{if(!await gh('',{},tok,repo))throw new Error('저장소를 찾지 못했어요')}catch(err){msg('연결 실패: '+err.message,'err');return}
+  try{const c={repo,branch,...await lock(tok,pw)};await putFile('config.json',b64(enc.encode(JSON.stringify(c,null,1))),'편집 설정 저장',tok,repo,branch);CFG=c;TOKEN=tok;admin=true;abar.classList.add('on');msg('설정 완료! 이제 편집할 수 있어요.','ok');setTimeout(()=>{closeMd();go()},900)}catch(err){msg('저장 실패: '+err.message,'err')}};
+}
+function guessRepo(){const m=location.hostname.match(/^([^.]+)\.github\.io$/);if(!m)return '';const p=location.pathname.split('/').filter(Boolean)[0];return m[1]+'/'+(p||m[1]+'.github.io')}
+document.getElementById('bOut').onclick=()=>{if(draft&&dirty){edMsg('저장하지 않은 수정이 있어요. 먼저 저장하거나 취소해 주세요.','err');return}admin=false;TOKEN='';abar.classList.remove('on');go()};
+document.getElementById('bNew').onclick=()=>{
+ if(draft&&dirty){edMsg('저장하지 않은 수정이 있어요. 먼저 저장하거나 취소해 주세요.','err');return}
+ const t=CH[0];
+ const nw={id:'c'+Date.now().toString(36),g:'f',name:'새 캐릭터',hanja:'',py:'',c:'#7a5c9e',pic:'',tag:'한 줄 소개',cats:['연운','등장인물'],
+  info:t?t.info.map(([a])=>[a,'']):[['출신 국가',''],['소속 문파','']],
+  secs:t?t.secs.map(s=>({n:s.n,t:s.t,lines:s.lines.some(l=>l.startsWith('STATS:'))?['STATS:0,0,0,0,0,0,0,0']:[],spoiler:s.spoiler})):[{n:'1',t:'개요',lines:[],spoiler:false}],fn:[]};
+ startEdit(nw,true)};
+
+/* ── 문서 직접 편집 ── */
+let isNew=false;
+const parseL=l=>{for(const [p,t] of [['Q:','Q'],['IMG:','IMG'],['ART:','ART'],['CAP:','CAP'],['CR:','CR'],['SONG:','SONG'],['STATS:','STATS']])if(l.startsWith(p))return{t,v:l.slice(p.length)};if(l.startsWith('*'))return{t:'li',v:l.slice(1).trim()};return{t:'p',v:l}};
+const joinL=b=>b.t==='p'?b.v:b.t==='li'?'*'+b.v:b.t+':'+b.v;
+const TY={p:'문단',li:'목록',Q:'대사',IMG:'그림',ART:'큰 그림',CAP:'그림 설명',CR:'출처',SONG:'테마곡',STATS:'출중도'};
+function startEdit(c,nw){
+ isNew=!!nw;dirty=!!nw;
+ draft=JSON.parse(JSON.stringify(c));draft.secs.forEach(s=>{s.b=s.lines.filter(l=>l.trim()).map(parseL);delete s.lines});
+ if(nw)history.replaceState(null,'','#'+draft.id);
+ renderEd();window.scrollTo(0,0)}
+const ta=(k,v,ph='')=>`<textarea rows="1" data-k="${k}" placeholder="${esc(ph)}">${esc(v)}</textarea>`;
+function blkHTML(si,bi,b){
+ const k=`b:${si}:${bi}`;let inner;
+ if(b.t==='IMG'||b.t==='ART'){const fs=b.v.split(',').map(s=>s.trim()).filter(Boolean);inner=`<div class="ims">${fs.map((f,i)=>`<figure><img src="${esc(src(f))}" alt=""><button type="button" data-act="rmimg" data-k="${k}" data-i="${i}" aria-label="그림 빼기">×</button></figure>`).join('')}<button type="button" class="btn sm" data-act="addimg" data-k="${k}">+ 그림 올리기</button></div>`}
+ else if(b.t==='SONG'){const p=b.v.split('|');inner=`<div class="song4">${['제목','가수','작곡','작사','노래 링크 (유튜브 주소)'].map((h,i)=>`<input class="fi" data-k="${k}" data-i="${i}" value="${esc(p[i]||'')}" placeholder="${h}">`).join('')}</div><div class="ims" style="margin-top:6px">${p[5]?`<figure><img src="${esc(src(p[5]))}" alt=""><button type="button" data-act="rmcov" data-k="${k}" aria-label="표지 빼기">×</button></figure>`:''}<button type="button" class="btn sm" data-act="cov" data-k="${k}">${p[5]?'표지 바꾸기':'+ 표지 사진 올리기'}</button></div>`}
+ else if(b.t==='STATS')inner=statTable(b.v.split('|')[0].split(',').map(Number),` data-k="${k}"`)+'<p class="hint">칸을 눌러 단계를 정하세요 (같은 칸을 다시 누르면 한 단계 내려가요)</p>';
+ else inner=ta(k,b.v,TY[b.t]+' 입력');
+ return `<div class="blk ${b.t}"><span class="ty">${TY[b.t]}</span><div>${inner}</div><span class="tools"><button type="button" data-act="up" data-k="${k}" aria-label="위로">▲</button><button type="button" data-act="dn" data-k="${k}" aria-label="아래로">▼</button><button type="button" data-act="rm" data-k="${k}" aria-label="삭제">✕</button></span></div>`}
+function renderEd(){
+ const c=draft,col=safeC(c.c);
+ const secs=c.secs.map((s,si)=>`${s.spoiler?spo(col):''}<section class="sec"><div class="sech"><input class="fi num" data-k="sn:${si}" value="${esc(s.n)}" aria-label="문단 번호"><input class="fi tt" data-k="st:${si}" value="${esc(s.t)}" aria-label="문단 제목"><label><input type="checkbox" data-k="ss:${si}"${s.spoiler?' checked':''}>스포일러</label><span class="tools"><button type="button" data-act="sup" data-k="s:${si}" aria-label="문단 위로">▲</button><button type="button" data-act="sdn" data-k="s:${si}" aria-label="문단 아래로">▼</button><button type="button" data-act="srm" data-k="s:${si}" aria-label="문단 삭제">✕</button></span></div>
+  ${s.b.map((b,bi)=>blkHTML(si,bi,b)).join('')}
+  <div class="add">${Object.keys(TY).map(t=>`<button type="button" class="btn sm" data-act="add" data-k="s:${si}" data-t="${t}">+ ${TY[t]}</button>`).join('')}</div>
+  <div class="add"><button type="button" class="btn sm" data-act="sadd" data-k="s:${si}">+ 이 아래에 새 문단</button></div></section>`).join('');
+ app.innerHTML=`<div class="ed"><section class="dh" style="--c:${col}"><div class="in"><span class="bk" style="color:#ffffffc0;font-size:14px">${isNew?'새 문서':'문서 편집 중'}</span><br>
+  <input class="nm" data-k="name" value="${esc(c.name)}" aria-label="이름">
+  <div class="row2"><input data-k="hanja" value="${esc(c.hanja)}" placeholder="한자" aria-label="한자" style="width:130px"><input data-k="py" value="${esc(c.py)}" placeholder="발음(병음)" aria-label="발음" style="width:160px">
+  <select data-k="g" aria-label="구분"><option value="f"${c.g==='f'?' selected':''}>여캐</option><option value="m"${c.g==='m'?' selected':''}>남캐</option></select>
+  <label style="display:flex;gap:6px;align-items:center;font-size:14px">테마색 <input type="color" data-k="c" value="${col}"></label></div>
+  <div class="row2"><input data-k="tag" value="${esc(c.tag)}" placeholder="한 줄 소개" aria-label="한 줄 소개" style="width:min(100%,420px)"></div></div></section>
+ <div class="wrap" style="--c:${col}"><article class="doc">
+  <div class="cat"><b>분류:</b> <input class="fi" data-k="cats" value="${esc(c.cats.join(' / '))}" style="width:calc(100% - 60px);display:inline-block" aria-label="분류 ( / 로 구분)"></div>
+  <table class="box"><tr><th class="hd" colspan="3">${esc(c.name)}<span>정보 상자</span></th></tr>
+   <tr><td class="pic" colspan="3">${c.pic?`<img src="${esc(src(c.pic))}" alt="" style="width:100%;aspect-ratio:.786;object-fit:cover;display:block">`:ph('대표')}<div class="picbar"><button type="button" class="btn sm" data-act="pic">대표 그림 ${c.pic?'바꾸기':'올리기'}</button>${c.pic?'<button type="button" class="btn sm" data-act="picrm">빼기</button>':''}</div></td></tr>
+   ${c.info.map((r,i)=>`<tr><th><input data-k="ia:${i}" value="${esc(r[0])}" aria-label="항목"></th><td><input data-k="ib:${i}" value="${esc(r[1])}" aria-label="내용"></td><td class="x"><span class="tools"><button type="button" data-act="irm" data-k="i:${i}" aria-label="항목 삭제">✕</button></span></td></tr>`).join('')}
+   <tr><td colspan="3" class="addr"><button type="button" class="btn sm" data-act="iadd">+ 항목 추가</button></td></tr></table>
+  <p class="hint">글 안에서 <b>{1}</b> 처럼 쓰면 각주 번호, <b>~~글자~~</b> 는 취소선이 돼요.</p>
+  ${secs}
+  <div class="add" style="margin-left:0"><button type="button" class="btn sm" data-act="sadd" data-k="s:${c.secs.length-1}">+ 맨 끝에 새 문단</button></div>
+  <div class="fn"><b>각주</b>${c.fn.map((f,i)=>`<div class="fnl"><span>[${i+1}]</span><input class="fi" data-k="fn:${i}" value="${esc(f)}"><span class="tools"><button type="button" data-act="fnrm" data-k="fn:${i}" aria-label="각주 삭제">✕</button></span></div>`).join('')}<button type="button" class="btn sm" data-act="fnadd" style="margin-top:6px">+ 각주 추가</button></div>
+  <div class="savebar"><span class="msg" id="edm"></span>${isNew?'':'<button type="button" class="btn dng" data-act="docrm">문서 삭제</button>'}<button type="button" class="btn" data-act="cancel">취소</button><button type="button" class="btn pri" data-act="save">저장</button></div>
+ </article></div></div>`;
+ app.querySelectorAll('textarea').forEach(grow);setFab(false);
+}
+const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
+const edMsg=(t,cls)=>{const m=document.getElementById('edm');if(m){m.textContent=t;m.className='msg '+(cls||'')}};
+app.addEventListener('input',e=>{if(!draft)return;const el=e.target,k=el.dataset.k;if(!k)return;dirty=true;
+ if(el.tagName==='TEXTAREA')grow(el);
+ const [a,x,y]=k.split(':');const c=draft;
+ if(['name','hanja','py','tag','g'].includes(a))c[a]=el.value;
+ else if(a==='c'){c.c=el.value;app.querySelectorAll('.dh,.wrap').forEach(n=>n.style.setProperty('--c',el.value))}
+ else if(a==='cats')c.cats=el.value.split('/').map(s=>s.trim()).filter(Boolean);
+ else if(a==='ia')c.info[x][0]=el.value;else if(a==='ib')c.info[x][1]=el.value;
+ else if(a==='sn')c.secs[x].n=el.value.trim();else if(a==='st')c.secs[x].t=el.value;
+ else if(a==='ss'){c.secs[x].spoiler=el.checked;renderKeep()}
+ else if(a==='fn')c.fn[x]=el.value;
+ else if(a==='b'){const b=c.secs[x].b[y];if(b.t==='SONG'){const p=b.v.split('|');while(p.length<6)p.push('');p[+el.dataset.i]=el.value.replace(/\|/g,'');b.v=p.join('|')}else b.v=el.value.replace(/\n+/g,' ')}
+});
+app.addEventListener('keydown',e=>{if(draft&&e.target.tagName==='TEXTAREA'&&e.key==='Backspace'&&e.target.value===''){const [,x,y]=e.target.dataset.k.split(':');if(draft.secs[x].b.length>1||true){e.preventDefault();draft.secs[x].b.splice(+y,1);dirty=true;const p=+y-1;renderKeep(p>=0?`b:${x}:${p}`:null);const f=app.querySelector(`textarea[data-k="b:${x}:${p}"]`);if(f){f.selectionStart=f.selectionEnd=f.value.length}}return}if(draft&&e.target.tagName==='TEXTAREA'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();const [,x,y]=e.target.dataset.k.split(':');const b=draft.secs[x].b[+y];draft.secs[x].b.splice(+y+1,0,{t:b.t==='li'?'li':'p',v:''});dirty=true;renderKeep(`b:${x}:${+y+1}`)}});
+function renderKeep(focusK){const y=window.scrollY;renderEd();window.scrollTo(0,y);if(focusK)app.querySelector(`textarea[data-k="${focusK}"]`)?.focus()}
+const mv=(arr,i,d)=>{const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]};
+const upFile=document.getElementById('upFile');let upTarget=null;
+async function uploadImg(f){const ext=(f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';const name=`${draft.id}-${Date.now().toString(36)}.${ext}`;const buf=new Uint8Array(await f.arrayBuffer());if(buf.length>20e6)throw new Error('20MB 이하만 올릴 수 있어요');edMsg('그림 올리는 중…');await putFile('img/'+name,b64(buf),'그림 추가: '+name);PREV[name]=URL.createObjectURL(f);edMsg('그림을 올렸어요. 저장을 눌러야 문서에 반영돼요.','ok');return name}
+upFile.onchange=async()=>{const f=upFile.files[0];upFile.value='';if(!f||!upTarget)return;try{const name=await uploadImg(f);dirty=true;
+ if(upTarget==='pic')draft.pic=name;else if(upTarget.startsWith('sc:')){const [,x,y]=upTarget.split(':');const b=draft.secs[x].b[y];const p=b.v.split('|');while(p.length<6)p.push('');p[5]=name;b.v=p.join('|')}else{const [,x,y]=upTarget.split(':');const b=draft.secs[x].b[y];b.v=[...b.v.split(',').map(s=>s.trim()).filter(Boolean),name].join(',')}renderKeep()}catch(err){edMsg('올리기 실패: '+err.message,'err')}};
+let rmArmed=false;
+async function edClick(e){
+ const st=e.target.closest('[data-st]');if(st){const tb=st.closest('table');const [,x,y]=tb.dataset.k.split(':');const b=draft.secs[x].b[y];const n=b.v.split('|')[0].split(',').map(Number);while(n.length<8)n.push(0);const [i,k]=st.dataset.st.split(':').map(Number);n[i]=n[i]===k?k-1:k;b.v=n.join(',');dirty=true;renderKeep();return}
+ const btn=e.target.closest('[data-act]');if(!btn)return;const act=btn.dataset.act,[,x,y]=(btn.dataset.k||'').split(':');const c=draft;
+ if(act!=='docrm')rmArmed=false;
+ switch(act){
+  case 'add':{const t=btn.dataset.t;c.secs[x].b.push({t,v:t==='STATS'?'0,0,0,0,0,0,0,0':t==='SONG'?'|||||':''});dirty=true;renderKeep(`b:${x}:${c.secs[x].b.length-1}`);if(t==='IMG'||t==='ART'){upTarget=`b:${x}:${c.secs[x].b.length-1}`;upFile.click()}return}
+  case 'up':mv(c.secs[x].b,+y,-1);break;case 'dn':mv(c.secs[x].b,+y,1);break;case 'rm':c.secs[x].b.splice(+y,1);break;
+  case 'addimg':upTarget=btn.dataset.k;upFile.click();return;
+  case 'cov':upTarget='sc:'+x+':'+y;upFile.click();return;
+  case 'rmcov':{const b=c.secs[x].b[y];const p=b.v.split('|');while(p.length<6)p.push('');p[5]='';b.v=p.join('|');break}
+  case 'rmimg':{const b=c.secs[x].b[y];const fs=b.v.split(',').map(s=>s.trim()).filter(Boolean);fs.splice(+btn.dataset.i,1);b.v=fs.join(',');break}
+  case 'sup':mv(c.secs,+x,-1);break;case 'sdn':mv(c.secs,+x,1);break;
+  case 'srm':if(c.secs.length<2){edMsg('문단은 하나 이상 있어야 해요.','err');return}c.secs.splice(+x,1);break;
+  case 'sadd':{const prev=c.secs[+x];const base=prev?String(prev.n).split('.')[0]:'0';c.secs.splice(+x+1,0,{n:String((+base||0)+1),t:'새 문단',b:[{t:'p',v:''}],spoiler:false});break}
+  case 'iadd':c.info.push(['','']);break;case 'irm':c.info.splice(+x,1);break;
+  case 'fnadd':c.fn.push('');break;case 'fnrm':c.fn.splice(+x,1);break;
+  case 'pic':upTarget='pic';upFile.click();return;case 'picrm':c.pic='';break;
+  case 'cancel':dirty=false;draft=null;if(isNew){location.hash='main'}go();return;
+  case 'docrm':if(!rmArmed){rmArmed=true;btn.textContent='한 번 더 누르면 삭제';edMsg('삭제하면 GitHub 기록에서만 되살릴 수 있어요.','err');return}
+   {const nm=c.name;CH=CH.filter(z=>z.id!==c.id);index();edMsg('삭제 저장 중…');try{await saveData('문서 삭제: '+nm);dirty=false;draft=null;location.hash='main';go()}catch(err){edMsg('저장 실패: '+err.message,'err')}}return;
+  case 'save':{
+   if(!c.name.trim()){edMsg('이름을 넣어 주세요.','err');return}
+   const out={...c,info:c.info.filter(r=>r[0].trim()||r[1].trim()),fn:c.fn.map(s=>s.trim()).filter(Boolean),secs:c.secs.map(s=>({n:String(s.n||'').trim()||'?',t:s.t,spoiler:!!s.spoiler,lines:s.b.filter(b=>b.v.replace(/\|/g,'').trim()).map(joinL)}))};
+   const old=CH.slice();const i=CH.findIndex(z=>z.id===out.id);if(i<0)CH.push(out);else CH[i]=out;index();
+   edMsg('저장 중…');try{await saveData((i<0?'문서 추가: ':'문서 수정: ')+out.name);dirty=false;draft=null;edMsg('');location.hash=out.id;go();showToast('저장했어요! 다른 사람 화면에는 1~2분 뒤에 반영돼요.')}catch(err){CH=old;index();edMsg('저장 실패: '+err.message,'err')}
+   return}
+ }
+ dirty=true;renderKeep();
+}
+function showToast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#2b5a3a;color:#fff;padding:10px 16px;border-radius:10px;z-index:70;font-size:14px;box-shadow:0 8px 24px #0005;max-width:90vw';document.body.append(d);setTimeout(()=>d.remove(),3500)}
+window.addEventListener('beforeunload',e=>{if(draft&&dirty){e.preventDefault();e.returnValue=''}});
+
+function index(){byId=Object.fromEntries(CH.map(c=>[c.id,c]))}
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{CH=d.chars||[];index();go()}).catch(()=>{app.innerHTML='<p style="padding:40px;text-align:center">data.json 을 불러오지 못했어요.</p>'});
+}
+</script>
+</body>
+</html>
