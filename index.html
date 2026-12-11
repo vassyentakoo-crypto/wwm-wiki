@@ -242,9 +242,9 @@ function block(lines){
 function main(){
  const l=tab?CH.filter(c=>c.g===tab):[];
  app.innerHTML=`<section class="hero"${tab?'':' style="min-height:calc(100vh - 56px)"'}><svg class="mt" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300 L0 210 L130 120 L230 190 L380 60 L520 170 L640 110 L790 200 L930 80 L1060 160 L1200 100 L1200 300Z" fill="#ffffff08"/><path d="M0 300 L0 250 L170 180 L300 240 L470 150 L650 230 L820 170 L1000 240 L1200 190 L1200 300Z" fill="#ffffff0d"/><circle cx="1010" cy="70" r="34" fill="#d9483b" opacity=".85"/></svg>
- <div class="in"><h1>연운 자캐 위키</h1><p>쿠짱의 연운 자작 캐릭터 설정 아카이브. 캐릭터를 골라 프로필 문서를 열어보세요.</p>
+ <div class="in"><h1>연운 자캐 위키</h1>
  <div class="tabs" role="group" aria-label="분류">${[['f','여캐'],['m','남캐']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}" aria-controls="roster">${t} <span style="opacity:.6">${CH.filter(c=>c.g===k).length}</span></button>`).join('')}</div>
- ${tab?'':'<p class="pick">위의 여캐 / 남캐 탭을 눌러 캐릭터를 열어보세요.</p>'}</div></section>
+ </div></section>
  ${tab?`<section class="roster" id="roster"><div class="in"><section class="grp"><h2>${tab==='f'?'여캐':'남캐'}<span>${l.length}명</span></h2><div class="grid">${l.map(card).join('')||'<p style="color:#8d8a83">아직 없어요.</p>'}</div></section></div></section>`:''}`;
  setFab(false);
 }
